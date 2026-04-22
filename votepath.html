@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VotePath — Understand Every Step of an Election</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy2: #0f1f3d;
+  --navy3: #152848;
+  --ivory: #f5f0e8;
+  --ivory2: #ede7d9;
+  --ivory3: #e0d8c8;
+  --gold: #c8922a;
+  --gold2: #e0a83a;
+  --gold3: #f0c060;
+  --red: #c0392b;
+  --blue: #1a5276;
+  --green: #1e8449;
+  --text: #f5f0e8;
+  --muted: #8a9bb5;
+  --muted2: #5a6a82;
+  --border: rgba(200,180,140,0.15);
+  --border2: rgba(200,180,140,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--navy);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+/* NOISE OVERLAY */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.4;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 3rem;
+  background:rgba(10,22,40,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-weight:900;font-size:1.4rem;color:var(--gold2);
+  letter-spacing:-0.5px;display:flex;align-items:center;gap:0.5rem;
+}
+.nav-logo::before{content:'⚖';font-size:1.1rem;}
+.nav-links{display:flex;gap:2.5rem;}
+.nav-links a{
+  color:var(--muted);text-decoration:none;font-size:0.82rem;
+  font-weight:500;letter-spacing:0.5px;text-transform:uppercase;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--gold2);}
+.nav-quiz{
+  background:var(--gold);color:var(--navy);
+  padding:0.55rem 1.4rem;border-radius:4px;
+  font-size:0.82rem;font-weight:600;letter-spacing:0.5px;
+  text-transform:uppercase;border:none;cursor:pointer;
+  transition:all 0.2s;font-family:'Outfit',sans-serif;
+}
+.nav-quiz:hover{background:var(--gold2);}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:8rem 3rem 4rem;position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 50%, rgba(26,82,118,0.3) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(200,146,42,0.08) 0%,transparent 50%),
+    linear-gradient(180deg, var(--navy) 0%, var(--navy2) 100%);
+}
+.hero-lines{
+  position:absolute;right:0;top:0;bottom:0;width:50%;z-index:0;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:3rem;
+}
+.ballot-visual{
+  width:340px;height:460px;background:var(--ivory);
+  border-radius:4px;position:relative;
+  box-shadow:0 40px 80px rgba(0,0,0,0.5),0 0 0 1px rgba(200,180,140,0.2);
+  transform:rotate(3deg);animation:floatCard 6s ease-in-out infinite;
+}
+@keyframes floatCard{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-12px)}}
+.ballot-visual::before{
+  content:'OFFICIAL BALLOT';
+  position:absolute;top:1.5rem;left:0;right:0;text-align:center;
+  font-family:'Playfair Display',serif;font-size:0.85rem;font-weight:700;
+  color:var(--navy);letter-spacing:3px;
+}
+.ballot-line{
+  position:absolute;left:2rem;right:2rem;height:1px;
+  background:rgba(10,22,40,0.15);
+}
+.ballot-option{
+  position:absolute;left:2rem;right:2rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.ballot-circle{
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--navy);flex-shrink:0;
+}
+.ballot-circle.filled{background:var(--navy);position:relative;}
+.ballot-circle.filled::after{
+  content:'';position:absolute;inset:3px;border-radius:50%;background:var(--ivory);
+}
+.ballot-text{font-size:0.75rem;color:var(--navy);font-weight:500;}
+.ballot-seal{
+  position:absolute;bottom:1.5rem;right:1.5rem;
+  width:50px;height:50px;border-radius:50%;
+  border:2px solid rgba(10,22,40,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;color:var(--navy2);opacity:0.4;
+}
+.hero-content{position:relative;z-index:1;max-width:680px;}
+.hero-label{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(200,146,42,0.12);border:1px solid rgba(200,146,42,0.25);
+  color:var(--gold2);padding:0.4rem 1rem;border-radius:2px;
+  font-size:0.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:1.75rem;
+}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.8rem,5.5vw,5.5rem);
+  font-weight:900;line-height:1.0;
+  letter-spacing:-2px;margin-bottom:1.75rem;
+}
+.hero h1 em{font-style:italic;color:var(--gold2);}
+.hero p{
+  font-size:1.1rem;color:var(--muted);
+  max-width:520px;line-height:1.8;margin-bottom:2.5rem;font-weight:300;
+}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-gold{
+  background:var(--gold);color:var(--navy);
+  padding:0.9rem 2rem;border-radius:4px;
+  font-weight:700;font-size:0.9rem;border:none;cursor:pointer;
+  letter-spacing:0.5px;text-transform:uppercase;
+  transition:all 0.2s;font-family:'Outfit',sans-serif;
+}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);}
+.btn-outline{
+  background:transparent;color:var(--ivory);
+  padding:0.9rem 2rem;border-radius:4px;
+  font-weight:500;font-size:0.9rem;
+  border:1px solid var(--border2);cursor:pointer;
+  transition:all 0.2s;font-family:'Outfit',sans-serif;
+}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold2);}
+.scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  color:var(--muted2);font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;
+  animation:bounce 2s ease-in-out infinite;z-index:1;
+}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+.scroll-arrow{width:20px;height:20px;border-right:2px solid var(--muted2);border-bottom:2px solid var(--muted2);transform:rotate(45deg);}
+
+/* SECTION WRAPPER */
+.section{padding:6rem 3rem;max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+.full-section{padding:6rem 3rem;position:relative;z-index:1;}
+.section-eyebrow{
+  font-size:0.72rem;font-weight:600;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:0.75rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.section-eyebrow::after{content:'';flex:1;max-width:60px;height:1px;background:var(--gold);opacity:0.4;}
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,3vw,2.8rem);
+  font-weight:700;letter-spacing:-1px;
+  margin-bottom:0.75rem;line-height:1.15;
+}
+.section-sub{color:var(--muted);font-size:1rem;max-width:580px;line-height:1.75;font-weight:300;}
+
+/* PROCESS TIMELINE */
+.timeline-section{background:var(--navy2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.timeline-inner{max-width:1200px;margin:0 auto;padding:6rem 3rem;}
+.timeline{position:relative;margin-top:3.5rem;}
+.timeline::before{
+  content:'';position:absolute;left:50%;top:0;bottom:0;
+  width:1px;background:linear-gradient(180deg,transparent,var(--border2) 10%,var(--border2) 90%,transparent);
+  transform:translateX(-50%);
+}
+.timeline-item{
+  display:grid;grid-template-columns:1fr 80px 1fr;
+  gap:0;margin-bottom:4rem;align-items:start;
+  opacity:0;transform:translateY(20px);
+  transition:all 0.5s ease;
+}
+.timeline-item.visible{opacity:1;transform:none;}
+.timeline-left{padding-right:3rem;text-align:right;}
+.timeline-right{padding-left:3rem;}
+.timeline-center{
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  padding-top:0.25rem;
+}
+.timeline-node{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:700;
+  border:2px solid var(--border2);
+  background:var(--navy);
+  flex-shrink:0;position:relative;z-index:1;
+  font-family:'Playfair Display',serif;
+  transition:all 0.3s;cursor:pointer;
+}
+.timeline-node:hover{border-color:var(--gold);transform:scale(1.1);}
+.timeline-connector{width:1px;height:40px;background:var(--border);}
+.step-num{
+  font-size:0.7rem;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;
+}
+.step-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.25rem;font-weight:700;margin-bottom:0.6rem;
+}
+.step-desc{color:var(--muted);font-size:0.9rem;line-height:1.7;font-weight:300;}
+.step-tag{
+  display:inline-block;margin-top:0.75rem;
+  padding:0.25rem 0.75rem;border-radius:2px;
+  font-size:0.72rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+}
+.tag-pre{background:rgba(30,132,73,0.15);color:#4caf7d;}
+.tag-day{background:rgba(200,146,42,0.15);color:var(--gold2);}
+.tag-post{background:rgba(26,82,118,0.15);color:#5b9bd5;}
+
+/* INTERACTIVE POLLING STATION */
+.station-section{background:var(--navy3);border-top:1px solid var(--border);}
+.station-inner{max-width:1100px;margin:0 auto;padding:6rem 3rem;}
+.station-sim{
+  background:var(--ivory);border-radius:8px;padding:2.5rem;
+  color:var(--navy);position:relative;overflow:hidden;
+  box-shadow:0 30px 60px rgba(0,0,0,0.3);
+}
+.station-sim::before{
+  content:'POLLING STATION — BOOTH A4';
+  position:absolute;top:0;left:0;right:0;
+  background:var(--navy);color:var(--gold2);
+  padding:0.6rem;text-align:center;
+  font-size:0.72rem;font-weight:600;letter-spacing:3px;
+}
+.station-body{margin-top:2rem;}
+.station-steps{display:flex;gap:0;margin-bottom:2rem;border:1px solid var(--ivory3);border-radius:4px;overflow:hidden;}
+.station-step-btn{
+  flex:1;padding:0.75rem 0.5rem;background:var(--ivory2);
+  border:none;cursor:pointer;font-family:'Outfit',sans-serif;
+  font-size:0.75rem;font-weight:600;color:var(--navy);
+  text-align:center;border-right:1px solid var(--ivory3);
+  transition:all 0.2s;letter-spacing:0.3px;
+}
+.station-step-btn:last-child{border-right:none;}
+.station-step-btn.active{background:var(--navy);color:var(--gold2);}
+.station-step-btn:hover:not(.active){background:var(--ivory3);}
+.station-panel{display:none;animation:fadeIn 0.3s ease;}
+.station-panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.voter-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:0.3rem;}
+.form-label{font-size:0.78rem;font-weight:600;color:var(--navy);letter-spacing:0.5px;text-transform:uppercase;}
+.form-input{
+  padding:0.65rem 1rem;border:1.5px solid var(--ivory3);
+  border-radius:4px;font-family:'Outfit',sans-serif;font-size:0.9rem;
+  background:white;color:var(--navy);outline:none;
+  transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--navy);}
+.form-group.full{grid-column:1/-1;}
+.verify-btn{
+  margin-top:1rem;background:var(--navy);color:var(--gold2);
+  padding:0.75rem 2rem;border-radius:4px;border:none;
+  cursor:pointer;font-family:'Outfit',sans-serif;
+  font-weight:600;font-size:0.9rem;letter-spacing:0.5px;
+  transition:all 0.2s;
+}
+.verify-btn:hover{background:var(--navy3);}
+.ballot-paper{
+  background:white;border:1px solid var(--ivory3);
+  border-radius:4px;padding:1.5rem;
+}
+.ballot-header{
+  text-align:center;border-bottom:2px solid var(--navy);
+  padding-bottom:1rem;margin-bottom:1.25rem;
+}
+.ballot-header h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--navy);}
+.ballot-header p{font-size:0.75rem;color:#666;margin-top:0.3rem;}
+.ballot-race{margin-bottom:1.25rem;}
+.ballot-race-title{
+  font-size:0.78rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:var(--navy);
+  border-bottom:1px solid var(--ivory3);padding-bottom:0.5rem;margin-bottom:0.75rem;
+}
+.ballot-candidate{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.5rem 0;cursor:pointer;
+}
+.ballot-candidate input[type=radio]{accent-color:var(--navy);width:16px;height:16px;cursor:pointer;}
+.candidate-info{}
+.candidate-name{font-weight:600;font-size:0.9rem;color:var(--navy);}
+.candidate-party{font-size:0.78rem;color:#666;}
+.cast-btn{
+  width:100%;margin-top:1rem;background:var(--green);color:white;
+  padding:0.85rem;border-radius:4px;border:none;
+  cursor:pointer;font-family:'Outfit',sans-serif;
+  font-weight:700;font-size:0.95rem;letter-spacing:0.5px;
+  text-transform:uppercase;transition:all 0.2s;
+}
+.cast-btn:hover{background:#27ae60;}
+.counting-area{text-align:center;padding:1rem 0;}
+.count-visual{
+  display:flex;flex-wrap:wrap;gap:4px;
+  justify-content:center;margin:1.5rem 0;
+  max-height:120px;overflow:hidden;
+}
+.ballot-unit{
+  width:18px;height:24px;background:var(--ivory2);
+  border:1px solid var(--ivory3);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.55rem;color:var(--navy2);
+  animation:dropIn 0.3s ease;
+}
+@keyframes dropIn{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:none}}
+.count-bars{display:flex;flex-direction:column;gap:0.75rem;margin-top:1.5rem;}
+.count-bar-row{display:flex;align-items:center;gap:1rem;}
+.count-bar-label{font-size:0.85rem;font-weight:500;color:var(--navy);min-width:120px;text-align:right;}
+.count-bar-track{flex:1;height:28px;background:var(--ivory2);border-radius:3px;overflow:hidden;position:relative;}
+.count-bar-fill{height:100%;border-radius:3px;transition:width 1.5s ease;display:flex;align-items:center;padding-left:0.75rem;}
+.count-bar-val{font-size:0.8rem;font-weight:700;color:white;}
+.result-banner{
+  margin-top:1.5rem;padding:1rem;background:var(--navy);
+  border-radius:4px;text-align:center;
+  color:var(--gold2);font-family:'Playfair Display',serif;
+  font-weight:700;font-size:1.1rem;display:none;
+}
+
+/* GLOSSARY */
+.glossary-section{background:var(--navy2);border-top:1px solid var(--border);}
+.glossary-inner{max-width:1100px;margin:0 auto;padding:6rem 3rem;}
+.glossary-search{
+  position:relative;margin-bottom:2rem;
+}
+.glossary-input{
+  width:100%;padding:1rem 1.25rem 1rem 3rem;
+  background:var(--navy3);border:1px solid var(--border2);
+  border-radius:4px;color:var(--text);font-family:'Outfit',sans-serif;
+  font-size:1rem;outline:none;transition:border-color 0.2s;
+}
+.glossary-input:focus{border-color:var(--gold);}
+.glossary-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--muted2);font-size:1rem;}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--border);}
+.glossary-card{
+  background:var(--navy);padding:1.5rem;
+  transition:background 0.2s;cursor:pointer;
+}
+.glossary-card:hover{background:var(--navy3);}
+.glossary-term{
+  font-family:'Playfair Display',serif;font-weight:700;
+  font-size:1.05rem;color:var(--gold2);margin-bottom:0.5rem;
+}
+.glossary-def{font-size:0.875rem;color:var(--muted);line-height:1.6;font-weight:300;}
+.glossary-cat{
+  display:inline-block;margin-top:0.75rem;
+  padding:0.2rem 0.6rem;border-radius:2px;
+  font-size:0.68rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+}
+
+/* QUIZ */
+.quiz-section{padding:6rem 3rem;max-width:860px;margin:0 auto;position:relative;z-index:1;}
+.quiz-box{
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:8px;padding:2.5rem;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.quiz-progress{
+  display:flex;gap:4px;margin-bottom:2rem;
+}
+.quiz-pip{
+  flex:1;height:4px;border-radius:2px;
+  background:var(--border2);transition:background 0.4s;
+}
+.quiz-pip.done{background:var(--gold);}
+.quiz-pip.current{background:var(--gold3);}
+.quiz-q-num{font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;font-weight:600;}
+.quiz-q-text{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:2rem;line-height:1.35;}
+.quiz-options{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem;}
+.quiz-option{
+  padding:1rem 1.25rem;border:1.5px solid var(--border2);
+  border-radius:4px;cursor:pointer;font-size:0.9rem;
+  font-weight:400;transition:all 0.2s;text-align:left;
+  background:transparent;color:var(--text);
+  font-family:'Outfit',sans-serif;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--gold);color:var(--gold2);}
+.quiz-option.correct{border-color:#4caf7d;background:rgba(30,132,73,0.1);color:#4caf7d;}
+.quiz-option.wrong{border-color:#e57373;background:rgba(192,57,43,0.1);color:#e57373;}
+.quiz-option-letter{
+  width:26px;height:26px;border-radius:50%;
+  border:1.5px solid currentColor;display:flex;
+  align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:700;flex-shrink:0;
+}
+.quiz-feedback{
+  padding:1rem 1.25rem;border-radius:4px;
+  font-size:0.875rem;line-height:1.6;display:none;margin-bottom:1rem;
+}
+.quiz-feedback.correct{background:rgba(30,132,73,0.1);border:1px solid rgba(76,175,125,0.3);color:#4caf7d;}
+.quiz-feedback.wrong{background:rgba(192,57,43,0.1);border:1px solid rgba(229,115,115,0.3);color:#e57373;}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;}
+.quiz-score-display{font-size:0.85rem;color:var(--muted);}
+.quiz-result{text-align:center;padding:1.5rem 0;display:none;}
+.quiz-result-num{font-family:'Playfair Display',serif;font-size:4rem;font-weight:900;color:var(--gold);}
+.quiz-result-label{color:var(--muted);margin-top:0.5rem;font-size:0.9rem;}
+.quiz-result-msg{font-family:'Playfair Display',serif;font-size:1.3rem;margin:1rem 0;font-weight:700;}
+
+/* RIGHTS CHARTER */
+.rights-section{background:var(--navy3);border-top:1px solid var(--border);}
+.rights-inner{max-width:1000px;margin:0 auto;padding:6rem 3rem;}
+.rights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;margin-top:3rem;}
+.right-card{
+  border:1px solid var(--border);border-radius:6px;
+  padding:1.5rem;transition:all 0.25s;cursor:default;
+  position:relative;overflow:hidden;
+}
+.right-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.right-card:nth-child(1)::before{background:var(--gold);}
+.right-card:nth-child(2)::before{background:#4caf7d;}
+.right-card:nth-child(3)::before{background:#5b9bd5;}
+.right-card:nth-child(4)::before{background:#e57373;}
+.right-card:nth-child(5)::before{background:var(--gold3);}
+.right-card:nth-child(6)::before{background:#b39ddb;}
+.right-card:hover{border-color:var(--border2);transform:translateY(-3px);}
+.right-icon{font-size:1.8rem;margin-bottom:0.75rem;}
+.right-title{font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;margin-bottom:0.5rem;}
+.right-desc{font-size:0.85rem;color:var(--muted);line-height:1.65;font-weight:300;}
+
+/* INFO PANELS */
+.info-section{padding:0 3rem 6rem;max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+@media(max-width:768px){.info-grid{grid-template-columns:1fr;}}
+.info-card{
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:8px;padding:2rem;
+}
+.info-card-title{font-family:'Playfair Display',serif;font-weight:700;font-size:1.2rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+.info-list{display:flex;flex-direction:column;gap:0.6rem;}
+.info-item{
+  display:flex;gap:0.75rem;align-items:flex-start;
+  font-size:0.875rem;color:var(--muted);line-height:1.6;font-weight:300;
+}
+.info-item::before{content:'—';color:var(--gold);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:3rem;text-align:center;
+  background:var(--navy);position:relative;z-index:1;
+}
+.footer-logo{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;color:var(--gold2);margin-bottom:0.5rem;}
+footer p{color:var(--muted2);font-size:0.82rem;line-height:1.8;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:999;
+  background:var(--navy3);border:1px solid var(--gold);
+  border-radius:6px;padding:1rem 1.5rem;max-width:320px;
+  transform:translateY(120px);opacity:0;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.show{transform:none;opacity:1;}
+.toast-title{font-weight:600;color:var(--gold2);font-size:0.875rem;margin-bottom:0.25rem;}
+.toast-msg{color:var(--muted);font-size:0.8rem;}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(10,22,40,0.92);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;opacity:0;pointer-events:none;transition:opacity 0.3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--navy2);border:1px solid var(--border2);
+  border-radius:10px;padding:2.5rem;max-width:560px;width:100%;
+  transform:scale(0.95);transition:transform 0.3s;
+}
+.modal-overlay.open .modal{transform:none;}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;}
+.modal-title{font-family:'Playfair Display',serif;font-weight:700;font-size:1.5rem;}
+.modal-close{
+  background:none;border:none;color:var(--muted);
+  font-size:1.5rem;cursor:pointer;line-height:1;
+  padding:0;transition:color 0.2s;
+}
+.modal-close:hover{color:var(--text);}
+.modal-body{color:var(--muted);font-size:0.9rem;line-height:1.75;font-weight:300;}
+.modal-tag{margin-bottom:0.75rem;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{display:none;}
+  .hero{padding:7rem 1.5rem 4rem;}
+  .hero-lines{display:none;}
+  .section,.timeline-inner,.station-inner,.glossary-inner,.rights-inner,.quiz-section,.info-section{padding-left:1.5rem;padding-right:1.5rem;}
+  .timeline::before{left:26px;}
+  .timeline-item{grid-template-columns:52px 1fr;grid-template-rows:auto auto;}
+  .timeline-left{display:none;}
+  .timeline-center{align-items:flex-start;padding-top:0;}
+  .timeline-connector{display:none;}
+  .voter-form{grid-template-columns:1fr;}
+  .ballot-visual{width:260px;height:360px;}
+  footer{padding:2rem 1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">VotePath</div>
+  <div class="nav-links">
+    <a href="#process">The Process</a>
+    <a href="#simulate">Simulate</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#rights">Your Rights</a>
+  </div>
+  <button class="nav-quiz" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">Take the Quiz</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines">
+    <div class="ballot-visual">
+      <div class="ballot-line" style="top:3.5rem;"></div>
+      <div class="ballot-option" style="top:5rem;">
+        <div class="ballot-circle filled"></div>
+        <div class="ballot-text">Candidate A — Party I</div>
+      </div>
+      <div class="ballot-option" style="top:7rem;">
+        <div class="ballot-circle"></div>
+        <div class="ballot-text">Candidate B — Party II</div>
+      </div>
+      <div class="ballot-option" style="top:9rem;">
+        <div class="ballot-circle"></div>
+        <div class="ballot-text">Candidate C — Party III</div>
+      </div>
+      <div class="ballot-line" style="top:10.5rem;"></div>
+      <div style="position:absolute;top:11.5rem;left:2rem;right:2rem;">
+        <div style="font-size:0.72rem;color:var(--navy);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:0.75rem;">State Legislature</div>
+      </div>
+      <div class="ballot-option" style="top:13rem;">
+        <div class="ballot-circle"></div>
+        <div class="ballot-text">Candidate X — Party I</div>
+      </div>
+      <div class="ballot-option" style="top:15rem;">
+        <div class="ballot-circle filled"></div>
+        <div class="ballot-text">Candidate Y — Party II</div>
+      </div>
+      <div class="ballot-line" style="top:16.5rem;"></div>
+      <div style="position:absolute;bottom:4rem;left:2rem;right:2rem;text-align:center;">
+        <div style="font-size:0.65rem;color:#999;font-style:italic;">Sign & Date Below</div>
+        <div style="height:1px;background:var(--navy);margin-top:2.5rem;opacity:0.2;"></div>
+      </div>
+      <div class="ballot-seal">⚖</div>
+    </div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-label">Civic Education · Interactive Learning</div>
+    <h1>Every Vote<br>Has a <em>Journey.</em><br>Learn Yours.</h1>
+    <p>From voter registration to the final count — understand every step of the physical election process through interactive simulations, timelines, and guided learning.</p>
+    <div class="hero-actions">
+      <button class="btn-gold" onclick="document.getElementById('process').scrollIntoView({behavior:'smooth'})">Explore the Process</button>
+      <button class="btn-outline" onclick="document.getElementById('simulate').scrollIntoView({behavior:'smooth'})">Simulate Voting</button>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-arrow"></div>Scroll to learn</div>
+</div>
+
+<!-- ELECTION PROCESS TIMELINE -->
+<div id="process" class="timeline-section">
+  <div class="timeline-inner">
+    <div class="section-eyebrow">Step by Step</div>
+    <h2 class="section-title">The Complete Election Process</h2>
+    <p class="section-sub">Elections are carefully orchestrated across weeks. Here is every phase — before, during, and after polling day.</p>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</div>
+
+<!-- SIMULATE VOTING -->
+<div id="simulate" class="station-section">
+  <div class="station-inner">
+    <div class="section-eyebrow">Interactive Simulation</div>
+    <h2 class="section-title">Walk Into the Polling Station</h2>
+    <p class="section-sub" style="margin-bottom:2.5rem;">Experience the full voting journey: identity check, receiving your ballot, casting your vote, and watching the count unfold.</p>
+    <div class="station-sim">
+      <div class="station-body">
+        <div class="station-steps">
+          <button class="station-step-btn active" onclick="showStationPanel(0,this)">① Identity Check</button>
+          <button class="station-step-btn" onclick="showStationPanel(1,this)">② Receive Ballot</button>
+          <button class="station-step-btn" onclick="showStationPanel(2,this)">③ Cast Your Vote</button>
+          <button class="station-step-btn" onclick="showStationPanel(3,this)">④ Count & Result</button>
+        </div>
+
+        <!-- PANEL 0: ID CHECK -->
+        <div class="station-panel active" id="sp0">
+          <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.1rem;margin-bottom:0.25rem;">Voter Verification</h3>
+          <p style="font-size:0.82rem;color:#666;margin-bottom:1.25rem;">Enter your details. A polling official will verify your identity against the electoral roll.</p>
+          <div class="voter-form">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="form-input" type="text" placeholder="e.g. Arjun Sharma" id="voterName">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Voter ID Number</label>
+              <input class="form-input" type="text" placeholder="e.g. XYZ1234567" id="voterId">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date of Birth</label>
+              <input class="form-input" type="date" id="voterDob">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Constituency</label>
+              <input class="form-input" type="text" placeholder="e.g. Central Delhi" id="voterConst">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">ID Document Produced</label>
+              <select class="form-input" id="voterDoc">
+                <option>Voter ID Card (EPIC)</option>
+                <option>Aadhaar Card</option>
+                <option>Passport</option>
+                <option>Driving Licence</option>
+                <option>PAN Card</option>
+                <option>Bank Passbook with Photo</option>
+              </select>
+            </div>
+          </div>
+          <button class="verify-btn" onclick="verifyVoter()">Verify Identity →</button>
+        </div>
+
+        <!-- PANEL 1: RECEIVE BALLOT -->
+        <div class="station-panel" id="sp1">
+          <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;">
+              <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.1rem;margin-bottom:0.25rem;">Your Ballot is Ready</h3>
+              <p style="font-size:0.82rem;color:#666;margin-bottom:1rem;">The official hands you a folded ballot paper. Each candidate is listed with their party symbol.</p>
+              <div style="background:var(--ivory2);border-radius:4px;padding:1rem;font-size:0.82rem;color:var(--navy2);">
+                <div style="font-weight:700;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:1px;font-size:0.72rem;">Remember:</div>
+                <div style="display:flex;flex-direction:column;gap:0.4rem;">
+                  <div>✓ Take the ballot to the private voting booth</div>
+                  <div>✓ Do not show your vote to anyone</div>
+                  <div>✓ Mark only ONE candidate clearly</div>
+                  <div>✓ Fold the ballot before depositing</div>
+                  <div>✗ Do not take photos of your ballot</div>
+                  <div>✗ Do not deface or damage the ballot</div>
+                </div>
+              </div>
+            </div>
+            <div style="width:200px;background:white;border:1px solid var(--ivory3);border-radius:4px;padding:1rem;flex-shrink:0;">
+              <div style="font-size:0.68rem;text-align:center;color:var(--navy);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:0.75rem;border-bottom:1px solid var(--ivory3);padding-bottom:0.5rem;">BALLOT PAPER</div>
+              <div style="font-size:0.72rem;color:var(--navy);font-weight:600;margin-bottom:0.6rem;">General Elections — Lok Sabha</div>
+              <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <div style="display:flex;align-items:center;gap:0.5rem;"><span style="font-size:1rem;">🌺</span><span style="font-size:0.78rem;color:var(--navy);">Candidate A</span></div>
+                <div style="display:flex;align-items:center;gap:0.5rem;"><span style="font-size:1rem;">✋</span><span style="font-size:0.78rem;color:var(--navy);">Candidate B</span></div>
+                <div style="display:flex;align-items:center;gap:0.5rem;"><span style="font-size:1rem;">🚲</span><span style="font-size:0.78rem;color:var(--navy);">Candidate C</span></div>
+                <div style="display:flex;align-items:center;gap:0.5rem;"><span style="font-size:1rem;">⚡</span><span style="font-size:0.78rem;color:var(--navy);">Candidate D</span></div>
+              </div>
+              <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--ivory3);font-size:0.65rem;color:#999;text-align:center;">Serial No: 000847</div>
+            </div>
+          </div>
+          <button class="verify-btn" style="margin-top:1.25rem;" onclick="showStationPanel(2,document.querySelectorAll('.station-step-btn')[2])">Proceed to Voting Booth →</button>
+        </div>
+
+        <!-- PANEL 2: CAST VOTE -->
+        <div class="station-panel" id="sp2">
+          <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.1rem;margin-bottom:0.25rem;">The Voting Booth — Private & Secure</h3>
+          <p style="font-size:0.82rem;color:#666;margin-bottom:1.25rem;">Select your candidate. Your choice is completely confidential.</p>
+          <div class="ballot-paper">
+            <div class="ballot-header">
+              <h3>General Election — Lok Sabha Constituency</h3>
+              <p>Mark ONE candidate of your choice with ✓ or ✗</p>
+            </div>
+            <div class="ballot-race">
+              <div class="ballot-race-title">Member of Parliament (Lok Sabha)</div>
+              <label class="ballot-candidate"><input type="radio" name="vote" value="A"> <div class="candidate-info"><div class="candidate-name">🌺 Priya Sharma</div><div class="candidate-party">National Progress Alliance</div></div></label>
+              <label class="ballot-candidate"><input type="radio" name="vote" value="B"> <div class="candidate-info"><div class="candidate-name">✋ Rohan Mehta</div><div class="candidate-party">People's Democratic Front</div></div></label>
+              <label class="ballot-candidate"><input type="radio" name="vote" value="C"> <div class="candidate-info"><div class="candidate-name">🚲 Aisha Siddiqui</div><div class="candidate-party">United Citizens Party</div></div></label>
+              <label class="ballot-candidate"><input type="radio" name="vote" value="D"> <div class="candidate-info"><div class="candidate-name">⚡ Vikram Joshi</div><div class="candidate-party">Reform & Growth Party</div></div></label>
+              <label class="ballot-candidate"><input type="radio" name="vote" value="NOTA"> <div class="candidate-info"><div class="candidate-name">🚫 NOTA</div><div class="candidate-party">None of the Above</div></div></label>
+            </div>
+          </div>
+          <button class="cast-btn" onclick="castVote()">Cast My Vote & Deposit Ballot →</button>
+        </div>
+
+        <!-- PANEL 3: COUNT -->
+        <div class="station-panel" id="sp3">
+          <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.1rem;margin-bottom:0.25rem;">Counting Day — Tallying the Votes</h3>
+          <p style="font-size:0.82rem;color:#666;margin-bottom:1rem;">After polls close, sealed ballot boxes are transported to the counting centre. Watch the count unfold.</p>
+          <div class="counting-area">
+            <button class="verify-btn" onclick="startCount()" id="countBtn">▶ Start Counting Simulation</button>
+            <div class="count-visual" id="countVisual"></div>
+            <div class="count-bars" id="countBars"></div>
+            <div class="result-banner" id="resultBanner"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="glossary" class="glossary-section">
+  <div class="glossary-inner">
+    <div class="section-eyebrow">Terminology</div>
+    <h2 class="section-title">Election Glossary</h2>
+    <p class="section-sub" style="margin-bottom:2.5rem;">Every term you need to understand elections — from nomination to notification.</p>
+    <div class="glossary-search">
+      <span class="glossary-icon">⌕</span>
+      <input class="glossary-input" placeholder="Search terms — e.g. 'electoral roll', 'EVM', 'returning officer'..." id="glossarySearch" oninput="filterGlossary()">
+    </div>
+    <div class="glossary-grid" id="glossaryGrid"></div>
+    <p style="color:var(--muted2);font-size:0.8rem;margin-top:1rem;text-align:center;" id="glossaryEmpty" style="display:none;"></p>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="quiz-section">
+  <div class="section-eyebrow">Test Your Knowledge</div>
+  <h2 class="section-title" style="margin-bottom:0.5rem;">Election Process Quiz</h2>
+  <p class="section-sub" style="margin-bottom:2.5rem;">10 questions across the full election cycle. See how well you understand your democratic process.</p>
+  <div class="quiz-box">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div id="quizArea"></div>
+  </div>
+</div>
+
+<!-- VOTER RIGHTS -->
+<div id="rights" class="rights-section">
+  <div class="rights-inner">
+    <div class="section-eyebrow">Know Your Rights</div>
+    <h2 class="section-title">Every Voter's Charter</h2>
+    <p class="section-sub">You have protected rights at every stage of the election. Know them. Exercise them.</p>
+    <div class="rights-grid" id="rightsGrid"></div>
+  </div>
+</div>
+
+<!-- INFO PANELS -->
+<div class="info-section" style="padding-top:6rem;">
+  <div class="section-eyebrow">Key Facts</div>
+  <h2 class="section-title" style="margin-bottom:2rem;">Election Infrastructure</h2>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-card-title">🗳️ Ballot & EVM</div>
+      <div class="info-list">
+        <div class="info-item">EVMs (Electronic Voting Machines) have been used in India since 2004 for all general elections.</div>
+        <div class="info-item">Each EVM has a Ballot Unit and a Control Unit, connected by a 5-metre cable.</div>
+        <div class="info-item">VVPAT (Voter Verified Paper Audit Trail) prints a paper slip after each vote for verification.</div>
+        <div class="info-item">Paper ballots are still used in some local body and state elections.</div>
+        <div class="info-item">A single EVM can hold up to 2,000 votes and support up to 64 candidates.</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">👮 Election Officials</div>
+      <div class="info-list">
+        <div class="info-item">The Returning Officer (RO) manages the election in each constituency.</div>
+        <div class="info-item">Presiding Officers oversee individual polling stations on election day.</div>
+        <div class="info-item">Polling Officers assist with voter identification, ballot issuance, and booth management.</div>
+        <div class="info-item">Micro Observers and independent observers from the Election Commission monitor proceedings.</div>
+        <div class="info-item">Security forces are deployed based on polling station sensitivity ratings.</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">📋 Voter Registration</div>
+      <div class="info-list">
+        <div class="info-item">Citizens 18+ can register via the National Voters' Service Portal (NVSP) or Form 6.</div>
+        <div class="info-item">The electoral roll is revised annually with a qualifying date of January 1st.</div>
+        <div class="info-item">Voters can check their name on the roll using their EPIC number or name+address.</div>
+        <div class="info-item">Aadhaar-Voter ID linking is now enabled for deduplication of the electoral roll.</div>
+        <div class="info-item">NRIs and overseas citizens can also register under special provisions.</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">📊 Counting & Results</div>
+      <div class="info-list">
+        <div class="info-item">Counting begins after the Model Code of Conduct period concludes post-polling.</div>
+        <div class="info-item">Each round of counting covers approximately 1,000 votes from different booths.</div>
+        <div class="info-item">Candidates or their counting agents must be present during all counting rounds.</div>
+        <div class="info-item">Postal ballots from service voters are counted before regular ballot counting begins.</div>
+        <div class="info-item">Results are declared by the Returning Officer and Form 20 is the official result sheet.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">⚖ VotePath</div>
+  <p>Built for PromptWars: Virtual · Physical Election Process Education · Advanced Track</p>
+  <p>Empowering citizens through civic knowledge · Every vote is a voice</p>
+</footer>
+
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-msg" id="toastMsg"></div>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-tag" id="modalTag"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ─── TIMELINE DATA ───
+const timelineSteps = [
+  {side:'left',num:'01',emoji:'📋',title:'Announcement & Schedule',desc:'The Election Commission issues the official election schedule — announcing polling dates, nomination dates, and the Model Code of Conduct. This sets the entire election calendar in motion.',tag:'pre',tagLabel:'Pre-Election',detail:'The MCC (Model Code of Conduct) comes into force immediately and restricts governments from making policy announcements that could influence voters. The schedule typically gives parties 4-6 weeks to campaign.'},
+  {side:'right',num:'02',emoji:'📝',title:'Voter Registration & Roll Revision',desc:'Electoral rolls are finalised. Citizens can add, delete or correct entries. The final voter list determines who can vote — no additions are permitted after the cutoff date.',tag:'pre',tagLabel:'Pre-Election',detail:'In India, Form 6 is used to register as a new voter, Form 7 to delete an entry, Form 8 to correct details. The rolls are maintained by the Chief Electoral Officer of each state.'},
+  {side:'left',num:'03',emoji:'🏛️',title:'Nomination of Candidates',desc:'Aspiring candidates file nomination papers with the Returning Officer. Nominations are scrutinised for eligibility — age, citizenship, criminal disqualification — and a security deposit is collected.',tag:'pre',tagLabel:'Pre-Election',detail:'In India, general election candidates deposit ₹25,000 (SC/ST: ₹12,500). If a candidate fails to secure more than 1/6th of valid votes, the deposit is forfeited. This discourages frivolous candidates.'},
+  {side:'right',num:'04',emoji:'📣',title:'Campaign Period',desc:'Parties and candidates campaign across the constituency — holding rallies, distributing materials, and broadcasting ads. Campaign finance limits and the MCC strictly govern permissible activities.',tag:'pre',tagLabel:'Pre-Election',detail:'The Election Commission sets expenditure limits per constituency. All expenses must be reported. Paid news, bribery, and communal appeals are prohibited. The "silent period" (48 hours before polling) bans active campaigning.'},
+  {side:'left',num:'05',emoji:'🗳️',title:'Polling Day',desc:'Voters go to their designated polling station. Officials verify identity against the roll, issue ballots or allow EVM access, and voters cast their votes in complete secrecy.',tag:'day',tagLabel:'Polling Day',detail:'Polling stations are set up within 2km of every voter. Special booths exist for senior citizens, differently-abled persons, and women. Polling hours are typically 7 AM to 6 PM, though this varies by region.'},
+  {side:'right',num:'06',emoji:'🔒',title:'Sealing & Transportation',desc:'After polls close, EVMs and ballot boxes are sealed in presence of polling agents. They are transported to strong rooms under security escort, where they remain sealed until counting day.',tag:'day',tagLabel:'Polling Day',detail:'Strong rooms are guarded 24/7 by security forces. Candidates can post their own guards outside. CCTV monitoring is mandatory. Any tampering with sealed EVMs is a criminal offence.'},
+  {side:'left',num:'07',emoji:'📊',title:'Vote Counting',desc:'On counting day, sealed boxes are opened in the presence of candidates and their agents. Votes are tabulated round by round until all ballots are accounted for and a winner is declared.',tag:'post',tagLabel:'Post-Election',detail:'Counting agents from each candidate can observe every round. Postal ballots (from armed forces and NRIs) are counted first. Any disputes can be raised immediately and the Returning Officer adjudicates.'},
+  {side:'right',num:'08',emoji:'🏆',title:'Result Declaration & Oath',desc:'The winning candidate is issued a formal certificate of election. They must vacate their temporary office and take the oath of office before assuming their constitutional role.',tag:'post',tagLabel:'Post-Election',detail:'Defeated candidates can challenge results through an election petition in the High Court within 45 days. Grounds include corrupt practices, violation of election laws, or improper rejection of nominations.'},
+];
+
+function buildTimeline() {
+  const t = document.getElementById('timeline');
+  timelineSteps.forEach((s,i) => {
+    const item = document.createElement('div');
+    item.className = 'timeline-item';
+    const leftHTML = s.side==='left' ? `
+      <div class="timeline-left">
+        <div class="step-num">Step ${s.num}</div>
+        <div class="step-title">${s.emoji} ${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+        <span class="step-tag tag-${s.tag}">${s.tagLabel}</span>
+      </div>` : `<div></div>`;
+    const rightHTML = s.side==='right' ? `
+      <div class="timeline-right">
+        <div class="step-num">Step ${s.num}</div>
+        <div class="step-title">${s.emoji} ${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+        <span class="step-tag tag-${s.tag}">${s.tagLabel}</span>
+      </div>` : `<div></div>`;
+    item.innerHTML = `
+      ${leftHTML}
+      <div class="timeline-center">
+        <div class="timeline-node" title="Click for more detail" onclick="openStepModal(${i})">${s.num}</div>
+        ${i<timelineSteps.length-1?'<div class="timeline-connector"></div>':''}
+      </div>
+      ${rightHTML}`;
+    t.appendChild(item);
+  });
+  observeTimeline();
+}
+
+function observeTimeline() {
+  const items = document.querySelectorAll('.timeline-item');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.1});
+  items.forEach(i=>obs.observe(i));
+}
+
+function openStepModal(i) {
+  const s = timelineSteps[i];
+  document.getElementById('modalTitle').textContent = `${s.emoji} ${s.title}`;
+  document.getElementById('modalTag').innerHTML = `<span class="step-tag tag-${s.tag}">${s.tagLabel}</span>`;
+  document.getElementById('modalBody').innerHTML = `<p style="margin-bottom:1rem;">${s.desc}</p><p><strong style="color:var(--gold2);">Deep Dive:</strong> ${s.detail}</p>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+// ─── STATION SIMULATION ───
+function showStationPanel(i, btn) {
+  document.querySelectorAll('.station-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.station-step-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sp'+i).classList.add('active');
+  btn.classList.add('active');
+}
+
+function verifyVoter() {
+  const name = document.getElementById('voterName').value.trim();
+  const id = document.getElementById('voterId').value.trim();
+  if(!name || !id) {
+    showToast('Incomplete Details','Please fill in at least your name and Voter ID.');
+    return;
+  }
+  showToast('✓ Identity Verified',`Welcome, ${name}! Your entry has been found on the electoral roll. Proceed to receive your ballot.`);
+  setTimeout(()=>showStationPanel(1,document.querySelectorAll('.station-step-btn')[1]),1500);
+}
+
+function castVote() {
+  const sel = document.querySelector('input[name="vote"]:checked');
+  if(!sel) { showToast('No Selection','Please select a candidate or NOTA before casting.'); return; }
+  const labels = {A:'Priya Sharma',B:'Rohan Mehta',C:'Aisha Siddiqui',D:'Vikram Joshi',NOTA:'NOTA'};
+  showToast('🗳️ Ballot Cast','Your vote has been deposited. Your ballot is now sealed and secure. Thank you for participating in democracy!');
+  setTimeout(()=>showStationPanel(3,document.querySelectorAll('.station-step-btn')[3]),1500);
+}
+
+const countData = [
+  {name:'Priya Sharma',votes:4821,color:'#10b981'},
+  {name:'Rohan Mehta',votes:3912,color:'#5b9bd5'},
+  {name:'Aisha Siddiqui',votes:2743,color:'#f472b6'},
+  {name:'Vikram Joshi',votes:1654,color:'#e0a83a'},
+  {name:'NOTA',votes:312,color:'#8a9bb5'},
+];
+
+function startCount() {
+  document.getElementById('countBtn').style.display='none';
+  const visual = document.getElementById('countVisual');
+  const bars = document.getElementById('countBars');
+  const total = countData.reduce((a,c)=>a+c.votes,0);
+  bars.innerHTML = countData.map(c=>`
+    <div class="count-bar-row">
+      <div class="count-bar-label">${c.name}</div>
+      <div class="count-bar-track">
+        <div class="count-bar-fill" id="bar-${c.name.split(' ')[0]}" style="width:0%;background:${c.color};">
+          <span class="count-bar-val">0</span>
+        </div>
+      </div>
+      <span style="font-size:0.78rem;color:var(--muted2);min-width:40px;text-align:right;" id="pct-${c.name.split(' ')[0]}">0%</span>
+    </div>`).join('');
+
+  let ballot = 0;
+  const totalBallots = 40;
+  const interval = setInterval(()=>{
+    if(ballot>=totalBallots){clearInterval(interval);showResult();return;}
+    const unit = document.createElement('div');
+    unit.className='ballot-unit';unit.textContent='📄';
+    visual.appendChild(unit);
+    ballot++;
+  },80);
+
+  setTimeout(()=>{
+    countData.forEach(c=>{
+      const pct = Math.round(c.votes/total*100);
+      const fill = document.getElementById('bar-'+c.name.split(' ')[0]);
+      if(fill){
+        fill.style.width=pct+'%';
+        fill.querySelector('.count-bar-val').textContent=c.votes.toLocaleString();
+      }
+      const pctEl = document.getElementById('pct-'+c.name.split(' ')[0]);
+      if(pctEl) pctEl.textContent=pct+'%';
+    });
+  },500);
+}
+
+function showResult() {
+  const winner = countData.reduce((a,b)=>a.votes>b.votes?a:b);
+  const banner = document.getElementById('resultBanner');
+  banner.style.display='block';
+  banner.innerHTML=`🏆 ${winner.name} Elected — ${winner.votes.toLocaleString()} Votes`;
+  showToast('Election Result','Winner declared! All results are final subject to any petitions filed within 45 days.');
+}
+
+// ─── GLOSSARY ───
+const glossaryTerms = [
+  {term:'Electoral Roll',def:'The official list of all registered voters in a constituency. Only those on the roll can vote. Also called the voter list or electorate register.',cat:'Registration',catColor:'rgba(30,132,73,0.15)',catTextColor:'#4caf7d'},
+  {term:'EPIC Card',def:'Elector Photo Identity Card — the official government-issued voter ID card in India. Carries a unique alpha-numeric code.',cat:'Registration',catColor:'rgba(30,132,73,0.15)',catTextColor:'#4caf7d'},
+  {term:'Returning Officer',def:'The government official responsible for conducting the election in a constituency — from receiving nominations to declaring results.',cat:'Officials',catColor:'rgba(26,82,118,0.15)',catTextColor:'#5b9bd5'},
+  {term:'Model Code of Conduct',def:'A set of guidelines issued by the Election Commission of India that governs the conduct of political parties and candidates during elections. In force from announcement to results.',cat:'Regulation',catColor:'rgba(200,146,42,0.15)',catTextColor:'#e0a83a'},
+  {term:'EVM',def:'Electronic Voting Machine — a portable, battery-operated device used to record and count votes in India. Consists of a Ballot Unit (for voters) and a Control Unit (for officials).',cat:'Technology',catColor:'rgba(167,139,250,0.15)',catTextColor:'#b39ddb'},
+  {term:'VVPAT',def:'Voter Verified Paper Audit Trail — a device attached to the EVM that prints a paper slip showing the candidate voted for, visible to the voter for 7 seconds before auto-destruction.',cat:'Technology',catColor:'rgba(167,139,250,0.15)',catTextColor:'#b39ddb'},
+  {term:'NOTA',def:"None Of The Above — an option on the ballot introduced in India in 2013, allowing voters to reject all candidates. It doesn't nullify the election; the candidate with the most votes still wins.",cat:'Ballot',catColor:'rgba(192,57,43,0.15)',catTextColor:'#e57373'},
+  {term:'Presiding Officer',def:'The official in charge of a specific polling station on election day. Responsible for orderly conduct, voter verification, and EVM operation.',cat:'Officials',catColor:'rgba(26,82,118,0.15)',catTextColor:'#5b9bd5'},
+  {term:'Postal Ballot',def:'A ballot cast by absentee voters — including military personnel, election officials on duty, and overseas Indian voters — by mail rather than in person.',cat:'Ballot',catColor:'rgba(192,57,43,0.15)',catTextColor:'#e57373'},
+  {term:'Security Deposit',def:'A refundable amount paid by candidates when filing nominations. Forfeited if the candidate fails to secure more than 1/6th of total valid votes in their constituency.',cat:'Nomination',catColor:'rgba(200,146,42,0.15)',catTextColor:'#e0a83a'},
+  {term:'Strong Room',def:'A secure facility where sealed EVMs are stored between polling day and counting day. Guarded 24/7 by central security forces with CCTV monitoring.',cat:'Security',catColor:'rgba(229,115,115,0.15)',catTextColor:'#e57373'},
+  {term:'Polling Agent',def:"A representative appointed by a candidate to observe proceedings at a polling station or counting centre. Can raise objections but cannot interfere with voters' rights.",cat:'Officials',catColor:'rgba(26,82,118,0.15)',catTextColor:'#5b9bd5'},
+  {term:'Delimitation',def:'The process of redrawing the boundaries of electoral constituencies, typically done by a Delimitation Commission every decade following the census.',cat:'Structure',catColor:'rgba(139,155,181,0.15)',catTextColor:'#8a9bb5'},
+  {term:'By-Election',def:'An election held between general elections to fill a vacancy caused by the death, resignation, or disqualification of an elected representative.',cat:'Structure',catColor:'rgba(139,155,181,0.15)',catTextColor:'#8a9bb5'},
+  {term:'Election Petition',def:'A legal challenge to an election result filed in the High Court within 45 days of the result. Can be filed by any candidate or voter on specific grounds.',cat:'Legal',catColor:'rgba(200,146,42,0.15)',catTextColor:'#e0a83a'},
+  {term:'First Past the Post',def:'India\'s electoral system where the candidate with the most votes in a constituency wins — regardless of whether they have an absolute majority.',cat:'System',catColor:'rgba(167,139,250,0.15)',catTextColor:'#b39ddb'},
+];
+
+function renderGlossary(filter='') {
+  const grid = document.getElementById('glossaryGrid');
+  const filtered = glossaryTerms.filter(t =>
+    t.term.toLowerCase().includes(filter.toLowerCase()) ||
+    t.def.toLowerCase().includes(filter.toLowerCase())
+  );
+  if(filtered.length===0){
+    grid.innerHTML='';
+    document.getElementById('glossaryEmpty').textContent=`No terms found for "${filter}". Try a different search.`;
+    document.getElementById('glossaryEmpty').style.display='block';
+  } else {
+    document.getElementById('glossaryEmpty').style.display='none';
+    grid.innerHTML = filtered.map(t=>`
+      <div class="glossary-card" onclick="openGlossaryModal('${t.term.replace(/'/g,"\\'")}')">
+        <div class="glossary-term">${t.term}</div>
+        <div class="glossary-def">${t.def.substring(0,100)}...</div>
+        <span class="glossary-cat" style="background:${t.catColor};color:${t.catTextColor};">${t.cat}</span>
+      </div>`).join('');
+  }
+}
+
+function filterGlossary(){renderGlossary(document.getElementById('glossarySearch').value);}
+
+function openGlossaryModal(term) {
+  const t = glossaryTerms.find(g=>g.term===term);
+  if(!t) return;
+  document.getElementById('modalTitle').textContent = t.term;
+  document.getElementById('modalTag').innerHTML=`<span class="glossary-cat" style="background:${t.catColor};color:${t.catTextColor};">${t.cat}</span>`;
+  document.getElementById('modalBody').textContent = t.def;
+  document.getElementById('modal').classList.add('open');
+}
+
+// ─── QUIZ ───
+const quizData = [
+  {q:'What is the full form of EPIC in the context of Indian elections?',opts:['Electronic Polling Identity Card','Elector Photo Identity Card','Election Process Identification Code','Electoral Panel Information Card'],ans:1,exp:'EPIC stands for Elector Photo Identity Card — the official voter ID issued to registered voters in India.'},
+  {q:'What is the Model Code of Conduct?',opts:['A code for polling station behaviour','Guidelines governing candidates and parties during election period','Rules for counting centre officials','A legal document for election petitions'],ans:1,exp:'The MCC is a set of guidelines issued by the ECI that governs political parties and candidates from election announcement to result declaration.'},
+  {q:'How long does the VVPAT paper slip remain visible to the voter?',opts:['3 seconds','7 seconds','10 seconds','Until the voter leaves the booth'],ans:1,exp:'The VVPAT slip is visible for exactly 7 seconds in a transparent window before being auto-cut and deposited in a sealed compartment.'},
+  {q:'What happens to a candidate\'s security deposit if they receive less than 1/6th of valid votes?',opts:['It is returned after 30 days','It is donated to a charity','It is forfeited to the government','It funds a recount'],ans:2,exp:'The security deposit is forfeited if the candidate fails to secure more than one-sixth of the total valid votes polled in the constituency.'},
+  {q:'Which ballots are counted FIRST on counting day?',opts:['EVM votes from urban booths','Postal ballots from service voters','Votes from the largest polling stations','Ballots from the previous election'],ans:1,exp:'Postal ballots — cast by armed forces, election officials on duty, and overseas voters — are always counted before regular EVM/ballot counts begin.'},
+  {q:'What is "First Past the Post"?',opts:['The candidate who files nominations first wins','The candidate with the highest number of votes wins, regardless of majority','The candidate who completes 50%+1 votes wins','The candidate who campaigns in the most areas wins'],ans:1,exp:'India uses the First Past the Post (FPTP) system — the candidate with the most votes wins the seat, even if they do not have an absolute majority.'},
+  {q:'Within how many days must an election petition be filed in the High Court?',opts:['30 days','45 days','60 days','90 days'],ans:1,exp:'An election petition challenging a result must be filed in the relevant High Court within 45 days of the declaration of the result.'},
+  {q:'What is NOTA?',opts:['A type of EVM','None of the Above — an option to reject all candidates','A postal ballot form','A notation used by Returning Officers'],ans:1,exp:'NOTA (None of the Above) was introduced in 2013 following a Supreme Court order, allowing voters to reject all candidates. However, the candidate with the most votes still wins.'},
+  {q:'What is Delimitation?',opts:['The process of verifying voter IDs','Redrawing electoral constituency boundaries','The official declaration of election results','Removing duplicate voters from the roll'],ans:1,exp:'Delimitation is the process of redrawing the boundaries of Lok Sabha and state assembly constituencies. It is done by a Delimitation Commission, typically after a census.'},
+  {q:'How many votes can a single EVM unit hold?',opts:['500','1,000','2,000','5,000'],ans:2,exp:'A single EVM (Electronic Voting Machine) can record up to 2,000 votes and support up to 64 candidates on the ballot unit.'},
+];
+
+let quizState = {current:0,score:0,answered:false};
+
+function renderQuiz() {
+  const area = document.getElementById('quizArea');
+  const prog = document.getElementById('quizProgress');
+  prog.innerHTML = quizData.map((_,i)=>`<div class="quiz-pip ${i<quizState.current?'done':i===quizState.current?'current':''}"></div>`).join('');
+
+  if(quizState.current >= quizData.length) {
+    const pct = Math.round(quizState.score/quizData.length*100);
+    let msg = pct>=80?'Outstanding! You\'re a civic champion.':pct>=60?'Good effort! Revisit the process sections to strengthen your knowledge.':'Keep learning — every question is a step toward civic mastery.';
+    area.innerHTML=`
+      <div class="quiz-result" style="display:block;">
+        <div class="quiz-result-num">${quizState.score}/${quizData.length}</div>
+        <div class="quiz-result-label">${pct}% Correct</div>
+        <div class="quiz-result-msg">${msg}</div>
+        <button class="btn-gold" style="margin-top:1rem;" onclick="restartQuiz()">Retake Quiz</button>
+      </div>`;
+    return;
+  }
+
+  const q = quizData[quizState.current];
+  const letters = ['A','B','C','D'];
+  area.innerHTML=`
+    <div class="quiz-q-num">Question ${quizState.current+1} of ${quizData.length}</div>
+    <div class="quiz-q-text">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i)=>`
+        <button class="quiz-option" id="qopt${i}" onclick="answerQuiz(${i})">
+          <span class="quiz-option-letter">${letters[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-nav">
+      <div class="quiz-score-display">Score: ${quizState.score}/${quizState.current}</div>
+      <button class="btn-gold" id="nextBtn" style="display:none;padding:0.65rem 1.5rem;font-size:0.85rem;" onclick="nextQuestion()">
+        ${quizState.current===quizData.length-1?'See Results':'Next Question →'}
+      </button>
+    </div>`;
+}
+
+function answerQuiz(i) {
+  if(quizState.answered) return;
+  quizState.answered = true;
+  const q = quizData[quizState.current];
+  const correct = i===q.ans;
+  if(correct) quizState.score++;
+  document.querySelectorAll('.quiz-option').forEach((btn,idx)=>{
+    btn.disabled=true;
+    if(idx===q.ans) btn.classList.add('correct');
+    else if(idx===i&&!correct) btn.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent=(correct?'✓ Correct! ':'✗ Incorrect. ')+q.exp;
+  fb.className='quiz-feedback '+(correct?'correct':'wrong');
+  fb.style.display='block';
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQuestion() {
+  quizState.current++;
+  quizState.answered=false;
+  renderQuiz();
+}
+
+function restartQuiz() {
+  quizState={current:0,score:0,answered:false};
+  renderQuiz();
+}
+
+// ─── RIGHTS ───
+const rights = [
+  {icon:'🗳️',title:'Right to Vote',desc:'Every registered citizen aged 18 and above has the right to vote without discrimination based on religion, race, caste, sex, or place of birth.'},
+  {icon:'🔒',title:'Right to Secret Ballot',desc:'Your vote is completely confidential. No official, candidate, or party representative can require you to disclose how you voted.'},
+  {icon:'👁️',title:'Right to Observe Counting',desc:'Through their designated counting agents, candidates have the right to observe every round of vote counting and raise objections on the spot.'},
+  {icon:'⚖️',title:'Right to Challenge Results',desc:"If you believe an election was conducted improperly or involved corrupt practices, you have 45 days to file an election petition in the High Court."},
+  {icon:'🆔',title:'Right to Alternative ID',desc:"You are not restricted to the EPIC card. 12 alternative documents (Aadhaar, passport, PAN, etc.) are accepted for voter identity verification at polling stations."},
+  {icon:'♿',title:'Right to Accessible Voting',desc:'Voters with disabilities have the right to be accompanied by a companion of their choice. Ramps, accessible booths, and braille materials must be provided.'},
+];
+
+function renderRights() {
+  document.getElementById('rightsGrid').innerHTML = rights.map(r=>`
+    <div class="right-card">
+      <div class="right-icon">${r.icon}</div>
+      <div class="right-title">${r.title}</div>
+      <div class="right-desc">${r.desc}</div>
+    </div>`).join('');
+}
+
+// ─── TOAST ───
+function showToast(title,msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('toastTitle').textContent=title;
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+
+// ─── INIT ───
+buildTimeline();
+renderGlossary();
+renderQuiz();
+renderRights();
+</script>
+</body>
+</html>
